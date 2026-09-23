@@ -9,3 +9,4 @@ def get_connection():
     conn.execute('PRAGMA foreign_keys = ON')
     conn.row_factory = sqlite3.Row
     return conn
+
