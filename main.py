@@ -118,16 +118,20 @@ def cadastrar_usuario_menu():
     limpar_tela()
     print("---CADASTRAR NOVO USUÁRIO---")
 
-    nome = input("Digite o nome do usuário: ")
-    sobrenome = input(f"Digite o seu sobrenome {nome}: ")
-    idade = input(f"Digite a sua idade {nome} {sobrenome}: ")
-    peso = input(f"Digite o seu peso (kg) {nome} {sobrenome}: ")
-    altura = input(f"Digite a sua altura (m) {nome} {sobrenome}: ")
+    nome = input("Digite o nome do usuário: ").strip()
+    sobrenome = input(f"Digite o seu sobrenome {nome}: ").strip()
+    idade = input(f"Digite a sua idade {nome} {sobrenome}: ").strip()
+    peso = input(f"Digite o seu peso (kg) {nome} {sobrenome}: ").strip()
+    altura = input(f"Digite a sua altura (m) {nome} {sobrenome}: ").strip()
+
+    if not nome or not sobrenome:
+        print("\nErro: nome e sobrenome são obrigatórios.")
+        return
 
     try:
         idade_i = int(idade)
-        peso_f = float(peso)
-        altura_f = float(altura)
+        peso_f = float(peso.replace(",", "."))
+        altura_f = float(altura.replace(",", "."))
 
     except ValueError:
         print("\nErro: idade, peso e altura devem ser números.")
@@ -274,7 +278,7 @@ def editar_exercicio_menu():
 
     ex_id = input("Digite o ID do exercício a editar: ")
 
-    if not ex_id.isdigit():
+    if not ex_id.isdigit() or int(ex_id) not in [ex["id"] for ex in exercicios]:
         print("ID inválido!")
         return
 
@@ -330,11 +334,15 @@ def deletar_exercicio_menu():
 
     ex_id = input("Digite o ID do exercício a deletar: ")
 
-    if ex_id.isdigit() and deletar_exercicio(int(ex_id)):
+    if (
+        ex.id.isdigit()
+        and int(ex_id) in [ex["id"] for ex in exercicios]
+        and deletar_exercicio(int(ex_id))
+    ):
         print("Exercício deletado com sucesso!")
     else:
-        print("ID inválido ou exercício não encontrado!")
-
+        print("ID inválido ou exercício não encontrado.")
+        
 
 def deletar_usuario_menu():
     limpar_tela()
