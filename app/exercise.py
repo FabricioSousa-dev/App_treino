@@ -30,7 +30,7 @@ def validar_nome_exercicio(nome):
     Função para validar se o nome do exercício não está vazio.
     Retorna True se válido, False caso contrário.
     '''
-    return bool(nome and nome.strip())
+    return isinstance(nome, str) and bool(nome.strip())
 
 
 def formatar_dia(dia):
@@ -44,4 +44,4 @@ def validar_dia(dia):
     '''
     Retorna True se o dia informado é um dos dias da semana válidos.
     '''
-    return formatar_dia(dia) in DIAS_VALIDOS
+    return isinstance(dia, str) and formatar_dia(dia) in DIAS_VALIDOS

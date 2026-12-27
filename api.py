@@ -49,6 +49,11 @@ def exercicio_para_dict(ex):
         "dia": ex["dia"],
     }
 
+def ler_inteiro(valor):
+    if isinstance(valor, bool) or (isinstance(valor, float) and not valor.is_integer()):
+        raise ValueError
+    return int(valor)
+
 
 # ---------- PÁGINA INICIAL ----------
 @app.route("/", methods=["GET"])
@@ -76,22 +81,27 @@ def get_usuario(user_id):
 @app.route("/usuarios", methods=["POST"])
 def post_usuario():
     '''Adiciona um novo usuário.'''
-    dados = request.get_json(silent=True) or {}
+    dados = request.get_json(silent=True)
+    if not isinstance(dados, dict):
+        return jsonify({"erro": "envie um objeto JSON"}), 400
+
     nome = dados.get("nome")
     sobrenome = dados.get("sobrenome")
 
     try:
-        idade = int(dados.get("idade"))
+        idade = ler_inteiro(dados.get("idade"))
         peso = float(dados.get("peso"))
         altura = float(dados.get("altura"))
     except (TypeError, ValueError):
         return jsonify({"erro": "idade, peso e altura devem ser números"}), 400
 
-    if not nome or not sobrenome:
+    if not all(isinstance(v, str) and v.strip() for v in (nome, sobrenome)):
         return jsonify({"erro": "nome e sobrenome são obrigatórios"}), 400
+    nome, sobrenome = nome.strip(), sobrenome.strip()
 
     if not (validar_idade(idade) and validar_peso(peso) and validar_altura(altura)):
         return jsonify({"erro": "idade, peso ou altura fora da faixa esperada"}), 400
+    
 
     user_id = adicionar_usuario(nome, sobrenome, idade, peso, altura)
     usuario = buscar_usuario_por_id(user_id)
@@ -130,7 +140,10 @@ def post_exercicio(user_id):
     if buscar_usuario_por_id(user_id) is None:
         return jsonify({"erro": "Usuário não encontrado"}), 404
 
-    dados = request.get_json(silent=True) or {}
+    dados = request.get_json(silent=True)
+    if not isinstance(dados, dict):
+        return jsonify({"erro": "envie um objeto JSON"}), 400
+
     nome_exercicio = dados.get("nome_exercicio", "")
     series = dados.get("series")
     repeticoes = dados.get("repeticoes")
@@ -140,7 +153,7 @@ def post_exercicio(user_id):
         return jsonify({"erro": "nome_exercicio inválido"}), 400
 
     try:
-        series_int = int(series)
+        series_int = ler_inteiro(series)
     except (TypeError, ValueError):
         return jsonify({"erro": "series deve ser um número inteiro"}), 400
 
@@ -148,7 +161,7 @@ def post_exercicio(user_id):
         return jsonify({"erro": "series deve ser maior que zero"}), 400
 
     try:
-        repeticoes_int = int(repeticoes)
+        repeticoes_int = ler_inteiro(repeticoes)
     except (TypeError, ValueError):
         return jsonify({"erro": "repeticoes deve ser um número inteiro"}), 400
 
@@ -167,7 +180,10 @@ def post_exercicio(user_id):
 @app.route("/exercicios/<int:exercicio_id>", methods=["PUT"])
 def put_exercicio(exercicio_id):
     '''Atualiza os detalhes de um exercício específico.'''
-    dados = request.get_json(silent=True) or {}
+    dados = request.get_json(silent=True)
+    if not isinstance(dados, dict):
+        return jsonify({"erro": "envie um objeto JSON"}), 400
+
 
     nome_exercicio = dados.get("nome_exercicio")
     series = dados.get("series")
@@ -183,7 +199,7 @@ def put_exercicio(exercicio_id):
     series_final = None
     if series is not None:
         try:
-            series_final = int(series)
+            series_final = ler_inteiro(series)
         except (TypeError, ValueError):
             return jsonify({"erro": "series deve ser um número inteiro"}), 400
         if not validar_series(series_final):
@@ -192,7 +208,7 @@ def put_exercicio(exercicio_id):
     repeticoes_final = None
     if repeticoes is not None:
         try:
-            repeticoes_final = int(repeticoes)
+            repeticoes_final = ler_inteiro(repeticoes)
         except (TypeError, ValueError):
             return jsonify({"erro": "repeticoes deve ser um número inteiro"}), 400
         if not validar_repeticoes(repeticoes_final):
@@ -204,7 +220,8 @@ def put_exercicio(exercicio_id):
             return jsonify({"erro": "dia inválido"}), 400
         dia_final = formatar_dia(dia)
 
-    atualizar_exercicio(exercicio_id, nome_final, series_final, dia_final, repeticoes_final)
+    if not atualizar_exercicio(exercicio_id, nome_final, series_final, dia_final, repeticoes_final):
+        return jsonify({"erro": "Exercício não encontrado"}), 404
     return jsonify({"mensagem": "Exercício atualizado com sucesso"})
 
 

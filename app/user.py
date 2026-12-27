@@ -1,3 +1,6 @@
+import math
+
+
 def calcular_imc(peso, altura):
     '''
     Função para calcular o IMC (Índice de Massa Corporal).
@@ -36,7 +39,7 @@ def validar_peso(peso):
     '''
     Retorna True se o peso for positivo.
     '''
-    return peso > 0
+    return math.isfinite(peso) and 0 < peso < 500
 
 
 def validar_altura(altura):

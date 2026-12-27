@@ -160,6 +160,8 @@ def listar_exercicios_por_usuario(user_id):
 
 
 def atualizar_exercicio(exercicio_id, nome_exercicio=None, series=None, dia=None, repeticoes=None):
+
+    cursor.execute('SELECT * FROM exercises WHERE id = ?', (exercicio_id,))
     '''
     Função para atualizar nome, séries, dia e/ou repetições de um exercício existente.
     Só atualiza os campos informados. Não retorna nada.
@@ -167,6 +169,9 @@ def atualizar_exercicio(exercicio_id, nome_exercicio=None, series=None, dia=None
     conn = get_connection()
     cursor = conn.cursor()
 
+    if cursor.fetchone is None:
+        conn.close()
+        return False
     if nome_exercicio is not None:
         cursor.execute('UPDATE exercises SET nome_exercicio = ? WHERE id = ?', (nome_exercicio, exercicio_id))
     if series is not None:
