@@ -24,3 +24,4 @@ python main.py     # versão para terminal
 - [ ] Armazenar as senhas com hash
 - [ ] Cada usuário acessar apenas os próprios treinos
 - [ ] Organizar treinos por semana e por ano
+- [ ] Usar um banco que não seja local
