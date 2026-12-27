@@ -335,7 +335,7 @@ def deletar_exercicio_menu():
     ex_id = input("Digite o ID do exercício a deletar: ")
 
     if (
-        ex.id.isdigit()
+        ex_id.isdigit()
         and int(ex_id) in [ex["id"] for ex in exercicios]
         and deletar_exercicio(int(ex_id))
     ):
